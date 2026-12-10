@@ -1,23 +1,35 @@
 import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
+
 export function ThemeToggle() {
-  const [dark, set] = useState(
-    document.documentElement.dataset.theme === "dark",
+  const [theme, setTheme] = useState(
+    document.documentElement.dataset.theme ?? "system",
   );
+  const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   return (
-    <button
-      className="theme"
-      aria-label={"Switch to " + (dark ? "light" : "dark") + " theme"}
-      onClick={() => {
-        const value = dark ? "light" : "dark";
-        document.documentElement.dataset.theme = value;
-        try {
-          localStorage.setItem("susd-theme", value);
-        } catch {}
-        set(!dark);
-      }}
-    >
-      {dark ? <Sun /> : <Moon />}
-    </button>
+    <label className="theme" title={`Color theme (${theme})`}>
+      <Icon aria-hidden="true" />
+      <select
+        aria-label="Color theme"
+        value={theme}
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          if (value === "system") {
+            delete document.documentElement.dataset.theme;
+          } else {
+            document.documentElement.dataset.theme = value;
+          }
+          setTheme(value);
+          try {
+            if (value === "system") localStorage.removeItem("susd-theme");
+            else localStorage.setItem("susd-theme", value);
+          } catch {}
+        }}
+      >
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
   );
 }

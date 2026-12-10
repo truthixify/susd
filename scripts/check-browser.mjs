@@ -261,17 +261,38 @@ async function scenario(bin, width, theme) {
       await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`);
       await call("Input.insertText", { text: value });
     };
+    const systemAppearance = (value) =>
+      call("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-color-scheme", value }],
+      });
+    const checkAppearance = (value) => {
+      const color = value === "dark" ? "rgb(12, 17, 15)" : "rgb(245, 247, 242)";
+      return wait(
+        `getComputedStyle(document.body).backgroundColor === ${JSON.stringify(color)}`,
+        value + " canvas",
+      );
+    };
+    const chooseTheme = async (value) => {
+      await evaluate("document.querySelector('.theme select').focus()");
+      const key = { system: "s", light: "l", dark: "d" }[value];
+      await call("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+      await call("Input.dispatchKeyEvent", { type: "keyUp", key });
+      await wait(
+        `document.querySelector('.theme select').value === ${JSON.stringify(value)}`,
+        "select " + value + " theme",
+      );
+    };
     const layout = async () => {
       await evaluate("document.fonts.ready.then(()=>true)");
       const m = await evaluate(
-        `(()=>{const pill=document.querySelector('.mode'),toggle=document.querySelector('.theme'),r=toggle.getBoundingClientRect();return {width:innerWidth,scroll:document.documentElement.scrollWidth,height:pill.getBoundingClientRect().height,white:getComputedStyle(pill).whiteSpace,button:[r.width,r.height],theme:document.documentElement.dataset.theme};})()`,
+        `(()=>{const pill=document.querySelector('.mode'),toggle=document.querySelector('.theme'),r=toggle.getBoundingClientRect();return {width:innerWidth,scroll:document.documentElement.scrollWidth,height:pill.getBoundingClientRect().height,white:getComputedStyle(pill).whiteSpace,button:[r.width,r.height]};})()`,
       );
       assert.equal(m.width, width);
       assert.ok(m.scroll <= width, JSON.stringify(m));
       assert.deepEqual(m.button, [44, 44]);
       assert.ok(m.height < 32);
       assert.equal(m.white, "nowrap");
-      assert.equal(m.theme, theme);
+      await checkAppearance(theme);
       assert.equal(
         await evaluate(
           "document.body.innerText.match(/Pudge Testnet/gi)?.length ?? 0",
@@ -306,8 +327,14 @@ async function scenario(bin, width, theme) {
         { urlPattern: origin + "/api/config", requestStage: "Request" },
       ],
     });
+    await systemAppearance(theme);
     await navigate("/");
     await until(() => paused, "held dashboard response");
+    await checkAppearance(theme);
+    assert.equal(
+      await evaluate("document.querySelector('.theme select').value"),
+      "system",
+    );
     assert.ok(
       await evaluate(
         "document.querySelector('h1').innerText.includes('No more sapa') && document.querySelector('h1').getBoundingClientRect().height>0 && document.querySelector('.mode').textContent==='Connecting'",
@@ -316,18 +343,25 @@ async function scenario(bin, width, theme) {
     await call("Fetch.continueRequest", { requestId: paused });
     await call("Fetch.disable");
     await ready();
-    await click(
-      "document.querySelector('button[aria-label=\"Switch to dark theme\"]')",
-    );
-    if (theme === "light")
-      await click(
-        "document.querySelector('button[aria-label=\"Switch to light theme\"]')",
-      );
+    const opposite = theme === "dark" ? "light" : "dark";
+    await systemAppearance(opposite);
+    await checkAppearance(opposite);
+    await chooseTheme(theme);
+    await checkAppearance(theme);
     await call("Page.reload", { ignoreCache: true });
     await wait(
       "performance.getEntriesByType('navigation')[0]?.type==='reload' && document.querySelector('.mode')?.textContent==='Simulated mode'",
       "reloaded theme",
     );
+    assert.equal(
+      await evaluate("document.querySelector('.theme select').value"),
+      theme,
+    );
+    await checkAppearance(theme);
+    await chooseTheme("system");
+    await checkAppearance(opposite);
+    assert.equal(await evaluate("localStorage.getItem('susd-theme')"), null);
+    await systemAppearance(theme);
     await layout();
     const address = (
       await ccc.Address.fromKnownScript(

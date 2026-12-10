@@ -1,6 +1,6 @@
 try {
-  document.documentElement.dataset.theme =
-    localStorage.getItem("susd-theme") === "dark" ? "dark" : "light";
-} catch {
-  document.documentElement.dataset.theme = "light";
-}
+  const saved = localStorage.getItem("susd-theme");
+  if (saved === "light" || saved === "dark") {
+    document.documentElement.dataset.theme = saved;
+  }
+} catch {}

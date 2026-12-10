@@ -65,6 +65,8 @@ The coordinator CLI lists its flags with `node bin/susd.mjs --help` after `make 
 
 ## Portal design
 
-The Mint Press & Treasury Utility design uses a double-framed octagonal S seal and engraved banknote lines. Both themes, Mint Paper and Vault Slate, use emerald for primary actions and brass for warnings. Pair warnings with text, give keyboard focus a visible outline, and apply the saved theme before first paint. [Theme colors and styles](www/src/styles.css) · [Treasury seal](www/src/components/SusdSeal.tsx)
+The portal follows your device’s appearance by default, including changes while a page is open. Choose Light or Dark in the header to save an override, or choose System to follow your device again.
+
+The Mint Press & Treasury Utility design uses a double-framed octagonal S seal and engraved banknote lines. Mint Paper and Vault Slate use emerald for primary actions and brass for warnings. Pair warnings with text and give keyboard focus a visible outline. [Theme colors and styles](www/src/styles.css) · [Treasury seal](www/src/components/SusdSeal.tsx)
 
 The portal self-hosts Space Grotesk for headings, Plus Jakarta Sans for controls and prose, and JetBrains Mono for balances, addresses, and code. Use tabular figures so amounts stay aligned as the ledger updates. [Font definitions](www/src/fonts.css)

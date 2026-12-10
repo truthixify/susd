@@ -24,7 +24,7 @@ function App() {
       </a>
       <header className="mast">
         <div className="nav-inner">
-          <a className="wordmark" href="/" aria-label="SUSD faucet">
+          <a className="wordmark" href="/">
             <SusdSeal />
             SUSD <span>Pudge Testnet</span>
           </a>
