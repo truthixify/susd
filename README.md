@@ -2,8 +2,6 @@
 
 Sapa USD gives Nervos Fiber builders a Pudge Testnet xUDT, an L1 faucet, and a public liquidity hub they can run for their community. SUSD uses eight decimals, matching Pudge RUSD. Its identity comes from the issuer’s lock hash. Each installation publishes its own exact asset script at `/api/token.json`.
 
-![SUSD faucet, treasury balances and recent drips in simulated mode](docs/images/faucet.png)
-
 ## Try the portal locally
 
 With Node 24+ and npm installed, run:
@@ -21,8 +19,6 @@ Open **http://127.0.0.1:4190**. Simulated mode accepts real Pudge address format
 2. **Whitelist the asset.** Open **Builder Setup** at `/docs`. Copy the `ckb.udt_whitelist` entry into your Fiber `v0.11.0-rc2` configuration and restart the node. Download the same YAML at `/config/fiber-udt.yml`. The guide also provides the token JSON, `fnn-cli` commands, and a TypeScript example for CCC and `fiber-lsp-sdk`.
 3. **Get inbound liquidity.** In **Liquidity Hub** at `/hub`, submit your publicly reachable TCP multiaddr, including your peer ID. The hub opens a public SUSD channel to your node. Watch for `ChannelReady`. To open from your side, use the connection and funding commands in Builder Setup.
 4. **Test both directions.** In **Test Receive**, paste a testnet SUSD invoice for up to **5.00 SUSD**. The hub pays it and returns the amount, fee, and hash. In **Test Send**, generate a **1.00 SUSD** hub invoice and pay it from your node with outbound SUSD liquidity. The status updates as it settles. In simulated mode, use **Simulate Payment**.
-
-![SUSD liquidity hub with inbound channels, invoice testing and channel balances](docs/images/hub.png)
 
 ## Run a Pudge installation
 
@@ -59,4 +55,4 @@ node scripts/check-browser.mjs
 
 The Docker proof mints disposable devnet UDT, opens a channel between two real Fiber nodes, and checks settlement in both directions. Chrome checks three widths in both themes against isolated simulated coordinators. Set `CHROME_BIN` to select a browser and `SUSD_SCREENSHOTS` to save 1280px Light captures.
 
-The coordinator CLI lists its flags with `node bin/susd.mjs --help` after `make build`. The complete API and asset definitions are in the [technical specification](docs/spec.md). The portal’s typography, themes, and treasury seal are described in the [design system](brand.md).
+The coordinator CLI lists its flags with `node bin/susd.mjs --help` after `make build`. The portal’s typography, themes, and treasury seal are described in the [design system](brand.md).
