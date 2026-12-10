@@ -209,3 +209,5 @@ Follows the **Mint Press & Treasury Utility** visual design system (documented i
 ### Coordinator process
 
 After `make build`, run `node bin/susd.mjs --sim` or `--live`. Options are `--host`, `--port`, `--data-dir`, `--ckb-rpc`, `--fiber-rpc`, `--issuer-key-file`, `--fiber-token-file`, `--hub-multiaddr`, `--origin`, and `--trust-proxy`. Live startup checks the configured CKB endpoint’s genesis. Public API quantities are decimal strings in base units. Timestamps are Unix milliseconds. The development store defaults to `.sandbox/simulated`.
+
+The browser loads the local theme bootstrap before rendering the faucet. Fonts are self-hosted. When the operator configures a Turnstile site key, a same-origin challenge frame loads the Cloudflare widget under a separate frame-specific CSP. Application pages keep their self-only scripts policy.

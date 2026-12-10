@@ -21,6 +21,10 @@ make dev
 
 Open `http://127.0.0.1:4190`. Simulated mode runs without CKB or Fiber credentials and is clearly labeled in the UI.
 
+## Portal
+
+Open `/` to mint a drip, `/hub` to request a channel or test a payment, and `/docs` for the 2-Minute Builder Setup. Each route follows the [Mint Press design system](brand.md) and includes a persistent Light/Dark toggle.
+
 ## Specification
 
 Read [docs/spec.md](docs/spec.md) for the full asset definition, xUDT script constants, rate-limit policy, HTTP API, Fiber Hub RPC behavior, and VPS deployment kit.

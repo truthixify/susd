@@ -257,6 +257,14 @@ export function createApp(service: SusdService, o: Options = {}) {
       }
       if (path.startsWith("/api/") || path.startsWith("/config/"))
         throw new HttpError(404, "Unknown endpoint");
+      if (path === "/challenge.html") {
+        if (!service.settings.turnstileSiteKey)
+          throw new HttpError(404, "Verification is disabled");
+        res.setHeader(
+          "Content-Security-Policy",
+          "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'self'; base-uri 'none'; object-src 'none'",
+        );
+      }
       await serveWeb(req, res, path, o.webDir ?? resolve("www/dist"));
     } catch (err) {
       const e = publicError(err);
