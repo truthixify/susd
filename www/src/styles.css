@@ -340,6 +340,7 @@ dt,
   display: block;
   font: 500 clamp(17px, 1.72vw, 24px)/1.6 var(--mono);
   letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
 }
 .telemetry small {
   font: 500 10px var(--mono);
@@ -753,7 +754,7 @@ footer {
     padding: 7px 10px;
   }
   .telemetry {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: 0.9fr 1.6fr 1.6fr 0.95fr 0.95fr;
   }
   .k-label {
     font-size: 9px;
@@ -835,20 +836,19 @@ footer {
     margin-bottom: 10px;
   }
   .telemetry {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0;
     row-gap: 0;
   }
   .telemetry > div {
-    grid-column: span 2;
     padding: 10px 7px;
     border-left: 0;
   }
   .telemetry > div:first-child {
+    grid-column: 1 / -1;
     padding-left: 7px;
   }
-  .telemetry > div:nth-child(n + 4) {
-    grid-column: span 3;
+  .telemetry > div:not(:first-child) {
     border-top: 1px solid var(--border);
   }
   .k-label {

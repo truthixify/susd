@@ -340,9 +340,28 @@ async function scenario(bin, width, theme) {
         "document.querySelector('h1').innerText.includes('No more sapa') && document.querySelector('h1').getBoundingClientRect().height>0 && document.querySelector('.mode').textContent==='Connecting'",
       ),
     );
-    await call("Fetch.continueRequest", { requestId: paused });
+    const funded = await fetch(origin + "/api/config").then((r) => r.json());
+    funded.treasury.ckbShannons = "19984999997860";
+    funded.hub.susdBalanceUnits = "100000000000000000";
+    await call("Fetch.fulfillRequest", {
+      requestId: paused,
+      responseCode: 200,
+      responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+      body: Buffer.from(JSON.stringify(funded)).toString("base64"),
+    });
     await call("Fetch.disable");
     await ready();
+    assert.ok(
+      await evaluate(
+        "document.querySelector('.telemetry').innerText.includes('1,000,000,000.00')",
+      ),
+    );
+    await layout();
+    assert.ok(
+      await evaluate(
+        "[...document.querySelectorAll('.telemetry strong')].every(el => el.scrollWidth <= el.clientWidth)",
+      ),
+    );
     const opposite = theme === "dark" ? "light" : "dark";
     await systemAppearance(opposite);
     await checkAppearance(opposite);
