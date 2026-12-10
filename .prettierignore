@@ -8,7 +8,6 @@
 !/www/
 /*.md
 !/README.md
-!/brand.md
 node_modules
 dist
 www/dist

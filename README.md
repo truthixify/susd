@@ -61,4 +61,10 @@ node scripts/check-browser.mjs
 
 The Docker proof mints disposable devnet UDT, opens a channel between two real Fiber nodes, and checks settlement in both directions. Chrome checks three widths in both themes against isolated simulated coordinators. Set `CHROME_BIN` to select a browser and `SUSD_SCREENSHOTS` to save 1280px Light captures.
 
-The coordinator CLI lists its flags with `node bin/susd.mjs --help` after `make build`. The portal’s typography, themes, and treasury seal are described in the [design system](brand.md).
+The coordinator CLI lists its flags with `node bin/susd.mjs --help` after `make build`.
+
+## Portal design
+
+The Mint Press & Treasury Utility design uses a double-framed octagonal S seal and engraved banknote lines. Both themes, Mint Paper and Vault Slate, use emerald for primary actions and brass for warnings. Pair warnings with text, give keyboard focus a visible outline, and apply the saved theme before first paint. [Theme colors and styles](www/src/styles.css) · [Treasury seal](www/src/components/SusdSeal.tsx)
+
+The portal self-hosts Space Grotesk for headings, Plus Jakarta Sans for controls and prose, and JetBrains Mono for balances, addresses, and code. Use tabular figures so amounts stay aligned as the ledger updates. [Font definitions](www/src/fonts.css)
