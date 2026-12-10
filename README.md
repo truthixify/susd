@@ -30,3 +30,7 @@ Open `/` to mint a drip, `/hub` to request a channel or test a payment, and `/do
 Read [docs/spec.md](docs/spec.md) for the full asset definition, xUDT script constants, rate-limit policy, HTTP API, Fiber Hub RPC behavior, and VPS deployment kit.
 
 The coordinator CLI supports `node bin/susd.mjs --help` after `make build`. Use `--data-dir` to select the durable state directory. Simulated and live mode have separate defaults.
+
+## Operator kit
+
+`make testnet-init ARGS="--domain hub.example.org --public-ip YOUR_PUBLIC_IPV4"` generates the issuer and hub identities, private credentials, and Fiber configuration. The command prints the two Pudge addresses. Keep the generated files backed up together. Use `make testnet-status` to inspect balances and `make testnet-verify ARGS="--origin https://hub.example.org"` to verify a running installation. The HTTPS overlay enables Caddy and trusted forwarding. See [the deployment contract](docs/spec.md#6-deployment--operator-tooling-deploytestnet-scriptstestnet-bootstrapmjs).

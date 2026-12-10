@@ -113,6 +113,23 @@ function checkFunding(balance: bigint, n: bigint, reserve: bigint) {
   if (n <= 0n || balance - n < reserve)
     throw new Error("Insufficient hub SUSD reserve");
 }
+export async function hubBalances(
+  client: ccc.Client,
+  lock: ccc.Script,
+  asset: UdtScript,
+) {
+  const type = cccScript(asset);
+  let susdBalanceUnits = 0n;
+  for await (const cell of client.findCellsByLock(lock, type)) {
+    if (cell.cellOutput.type?.eq(type) && cell.outputData.length >= 34)
+      susdBalanceUnits += ccc.numLeFromBytes(cell.outputData.slice(0, 34));
+  }
+  return {
+    ckbAddress: ccc.Address.fromScript(lock, client).toString(),
+    ckbShannons: await client.getBalanceSingle(lock),
+    susdBalanceUnits,
+  };
+}
 export class LiveFiberHub implements FiberHub {
   readonly mode = "live";
   private queue = new SerialQueue();
@@ -161,22 +178,18 @@ export class LiveFiberHub implements FiberHub {
       this.peers(),
       this.listPublicChannels(),
     ]);
-    const lock = cccScript(info.default_funding_lock_script),
-      type = cccScript(this.type);
-    let susdBalanceUnits = 0n;
-    for await (const cell of this.client.findCellsByLock(lock, type)) {
-      if (cell.cellOutput.type?.eq(type) && cell.outputData.length >= 34)
-        susdBalanceUnits += ccc.numLeFromBytes(cell.outputData.slice(0, 34));
-    }
+    const balances = await hubBalances(
+      this.client,
+      cccScript(info.default_funding_lock_script),
+      this.type,
+    );
     return {
       nodeId: info.pubkey,
       multiaddrs: info.addresses,
       name: info.node_name ?? "SUSD Treasury",
       connectedPeers: peers.length,
       ...totals(channels),
-      ckbAddress: ccc.Address.fromScript(lock, this.client).toString(),
-      ckbShannons: await this.client.getBalanceSingle(lock),
-      susdBalanceUnits,
+      ...balances,
       autoAcceptAmount: fromHex(
         info.udt_cfg_infos.find((c) => match(c.script, this.type))
           ?.auto_accept_amount ?? "0x0",

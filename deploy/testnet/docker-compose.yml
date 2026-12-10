@@ -1,0 +1,70 @@
+name: susd-testnet
+services:
+  hub:
+    image: nervos/fiber:0.11.0-rc2@sha256:825825143a5a36e4fc745ba3f52613e3ca32e44114f8aa175a3f6d20e5db25ec
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:8228:8228/tcp"
+      - "127.0.0.1:8227:8227"
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${FIBER_SECRET_KEY_PASSWORD:-}
+      CKB_RPC_URL: ${SUSD_CKB_RPC:-https://testnet.ckbapp.dev/}
+    volumes:
+      - hub-data:/fiber
+      - ./config.hub.yml:/fiber/config.yml:ro
+      - ./secrets/hub.ckb.key:/fiber/ckb/key:ro
+      - ./secrets/hub.fiber.key:/fiber/fiber/sk:ro
+      - ./secrets/health.token:/run/health.token:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - fnn-cli --auth-token-file /run/health.token --output-format json info node_info | grep -E '"chain_hash"[[:space:]]*:[[:space:]]*"0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606"'
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 45s
+  susd:
+    build:
+      context: ../..
+      dockerfile: deploy/testnet/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      hub:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4190:4190"
+    environment:
+      SUSD_HOST: 0.0.0.0
+      SUSD_DATA_DIR: /var/lib/susd
+      SUSD_ISSUER_KEY_FILE: /run/susd-private/issuer.ckb.key
+      SUSD_FIBER_TOKEN_FILE: /run/susd-private/operator.token
+      SUSD_CKB_RPC: ${SUSD_CKB_RPC:-https://testnet.ckbapp.dev/}
+      SUSD_FIBER_RPC: http://hub:8227
+      SUSD_ORIGIN: ${SUSD_ORIGIN:-http://127.0.0.1:4190}
+      SUSD_HUB_MULTIADDR: ${SUSD_HUB_MULTIADDR:-}
+      SUSD_TRUST_PROXY: ${SUSD_TRUST_PROXY:-0}
+      SUSD_ACCESS_CODE: ${SUSD_ACCESS_CODE:-}
+      SUSD_TURNSTILE_SECRET: ${SUSD_TURNSTILE_SECRET:-}
+      SUSD_TURNSTILE_SITE_KEY: ${SUSD_TURNSTILE_SITE_KEY:-}
+      SUSD_DRIP_UNITS: ${SUSD_DRIP_UNITS:-50000000000}
+      SUSD_DRIP_ADDR_COOLDOWN_SEC: ${SUSD_DRIP_ADDR_COOLDOWN_SEC:-43200}
+      SUSD_DRIP_IP_MAX: ${SUSD_DRIP_IP_MAX:-3}
+      SUSD_DRIP_IP_WINDOW_SEC: ${SUSD_DRIP_IP_WINDOW_SEC:-43200}
+      SUSD_DRIP_DAILY_CAP: ${SUSD_DRIP_DAILY_CAP:-200}
+      SUSD_MIN_CKB_RESERVE_SHANNONS: ${SUSD_MIN_CKB_RESERVE_SHANNONS:-100000000000}
+      SUSD_CHANNEL_UNITS: ${SUSD_CHANNEL_UNITS:-50000000000}
+      SUSD_CHANNEL_IP_COOLDOWN_SEC: ${SUSD_CHANNEL_IP_COOLDOWN_SEC:-86400}
+      SUSD_CHANNEL_DAILY_CAP: ${SUSD_CHANNEL_DAILY_CAP:-25}
+      SUSD_MIN_HUB_SUSD_RESERVE: ${SUSD_MIN_HUB_SUSD_RESERVE:-500000000000}
+      SUSD_PING_MAX_UNITS: ${SUSD_PING_MAX_UNITS:-500000000}
+      SUSD_PING_IP_MAX: ${SUSD_PING_IP_MAX:-5}
+      SUSD_PING_IP_WINDOW_SEC: ${SUSD_PING_IP_WINDOW_SEC:-3600}
+    volumes:
+      - susd-data:/var/lib/susd
+      - ./secrets/issuer.ckb.key:/run/input/issuer.ckb.key:ro
+      - ./secrets/operator.token:/run/input/operator.token:ro
+    tmpfs:
+      - /run/susd-private:mode=0700
+volumes:
+  hub-data:
+  susd-data:

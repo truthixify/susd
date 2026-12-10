@@ -15,3 +15,4 @@ deploy/testnet/.env
 deploy/testnet/secrets/
 !deploy/testnet/.env.example
 deploy/testnet/.init-*/
+deploy/testnet/config.hub.yml

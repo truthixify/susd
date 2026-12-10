@@ -1,0 +1,22 @@
+services:
+  susd:
+    environment:
+      SUSD_TRUST_PROXY: "1"
+      SUSD_ORIGIN: https://${SUSD_DOMAIN:-localhost}
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - susd
+    environment:
+      SUSD_DOMAIN: ${SUSD_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  caddy-data:
+  caddy-config:
