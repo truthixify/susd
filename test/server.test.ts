@@ -217,7 +217,7 @@ it("serves cacheable assets and only the three SPA routes", async () => {
     mkdirSync(join(dir, "assets"));
     writeFileSync(join(dir, "index.html"), "<title>Treasury</title>");
     writeFileSync(join(dir, "assets", "site-abcdefgh.js"), "export default 1");
-    const { get } = await start({}, { webDir: dir });
+    const { get, url, post } = await start({}, { webDir: dir });
     for (const path of ["/", "/hub", "/docs"]) {
       const r = await get(path);
       expect(r.headers.get("cache-control")).toBe("no-cache");
@@ -226,9 +226,43 @@ it("serves cacheable assets and only the three SPA routes", async () => {
     const js = await get("/assets/site-abcdefgh.js");
     expect(js.headers.get("cache-control")).toContain("immutable");
     expect(js.headers.get("content-type")).toContain("javascript");
+    for (const path of ["/", "/hub", "/docs", "/assets/site-abcdefgh.js"]) {
+      for (const encoding of ["identity", "gzip"]) {
+        const headers = { "Accept-Encoding": encoding };
+        const response = await fetch(url + path, { headers });
+        const head = await fetch(url + path, { method: "HEAD", headers });
+        expect(head.status).toBe(200);
+        for (const name of [
+          "content-type",
+          "cache-control",
+          "content-encoding",
+          "content-length",
+          "vary",
+        ]) {
+          expect(head.headers.get(name)).toBe(response.headers.get(name));
+        }
+        expect(Number(head.headers.get("content-length"))).toBeGreaterThan(0);
+        expect(await head.text()).toBe("");
+        await response.arrayBuffer();
+      }
+    }
+    expect((await fetch(url + "/absent", { method: "HEAD" })).status).toBe(404);
+    const unsupported = await post("/", {});
+    expect(unsupported.status).toBe(405);
+    expect(unsupported.headers.get("allow")).toBe("GET, HEAD");
     expect((await get("/assets/%2e%2e%2fpackage.json")).status).toBe(400);
     expect((await get("/absent")).status).toBe(404);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+it("serves the builder index as plain text without JavaScript", async () => {
+  const { get } = await start({}, { webDir: "www/public" });
+  const index = await get("/llms.txt");
+  expect(index.status).toBe(200);
+  expect(index.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+  const markdown = await index.text();
+  expect(markdown).toMatch(/^# Sapa USD \(SUSD\)/);
+  expect(markdown).toContain("](/api/token.json)");
+  expect(markdown).toContain("](/config/fiber-udt.yml)");
 });

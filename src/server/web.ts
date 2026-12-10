@@ -39,10 +39,12 @@ export function send(
     bytes = gzipSync(bytes);
     res.setHeader("Content-Encoding", "gzip");
   }
-  res.end(bytes);
+  res.setHeader("Content-Length", bytes.length);
+  res.end(req.method === "HEAD" ? undefined : bytes);
 }
 const mime: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -58,7 +60,10 @@ export async function serveWeb(
   path: string,
   root: string,
 ) {
-  if (req.method !== "GET") throw new HttpError(405, "Method not allowed");
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD");
+    throw new HttpError(405, "Method not allowed");
+  }
   const file = ["/", "/hub", "/docs"].includes(path) ? "/index.html" : path;
   const type = mime[extname(file)];
   if (!type) throw new HttpError(404, "Page not found");

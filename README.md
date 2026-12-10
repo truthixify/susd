@@ -21,6 +21,8 @@ Open **http://127.0.0.1:4190**. Simulated mode accepts `ckt1…` addresses, reco
 
 ## Two-minute builder setup
 
+If you use an AI coding assistant, give it the [SUSD integration index](https://susd.truthixify.dev/llms.txt) for the asset script, Fiber configuration, and payment flows.
+
 1. **Get SUSD.** Open the faucet at your operator’s portal. Submit your `ckt1…` wallet address for the default **500.00 SUSD** drip. The issuer funds the recipient cell’s CKB capacity. The receipt includes the transaction hash and explorer link.
 2. **Whitelist the asset.** Open **Builder Setup** at `/docs`. Copy the `ckb.udt_whitelist` entry into your Fiber `v0.11.0-rc2` configuration and restart the node. Download the same YAML at `/config/fiber-udt.yml`. The guide also provides the token JSON, `fnn-cli` commands, and a TypeScript example for CCC and `fiber-lsp-sdk`.
 3. **Get inbound liquidity.** In **Liquidity Hub** at `/hub`, submit your publicly reachable TCP multiaddr, including your peer ID. The hub opens a public SUSD channel to your node. Watch for `ChannelReady`. To open from your side, use the connection and funding commands in Builder Setup.

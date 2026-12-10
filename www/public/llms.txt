@@ -1,0 +1,25 @@
+# Sapa USD (SUSD)
+
+> SUSD gives Nervos Fiber builders an alternative when testnet RUSD is unavailable. It is an eight-decimal xUDT on Pudge Testnet with an L1 faucet and a public Fiber hub. It has zero mainnet value.
+
+Start with the token metadata from the installation you are using. Each issuer has its own asset script. One SUSD is 100000000 base units. Read the current configuration for the mode, balances, drip size and invoice limits.
+
+The faucet accepts a `ckt1…` address and funds the CKB capacity for the token cell. A Fiber payment also needs a ready SUSD channel and outbound liquidity on the sender's side.
+
+For **Test Receive**, create an SUSD invoice on the builder's node. Submit it to `POST /api/fiber/pay-test` in the JSON `invoice` field so the hub can pay it.
+
+For **Test Send**, send an empty JSON object to `POST /api/fiber/test-invoice`. Pay the returned `invoiceAddress` from the builder's node and poll `GET /api/fiber/test-invoice/{paymentHash}` for settlement.
+
+## Configuration and status
+
+- [Token metadata, exact type script and hub identity](/api/token.json)
+- [Fiber whitelist YAML to merge into the builder's config.yml](/config/fiber-udt.yml)
+- [Current operating mode, funding amounts and limits](/api/config)
+- [Public channels and inbound channel requests](/api/channels)
+
+## Builder resources
+
+- [Setup and operator guide in plain Markdown](https://raw.githubusercontent.com/truthixify/susd/main/README.md)
+- [Builder setup with commands for this deployment](/docs)
+- [L1 faucet](/)
+- [Inbound channel opener and invoice tester](/hub)
