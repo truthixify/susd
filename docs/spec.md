@@ -213,3 +213,9 @@ After `make build`, run `node bin/susd.mjs --sim` or `--live`. Options are `--ho
 The browser loads the local theme bootstrap before rendering the faucet. Fonts are self-hosted. When the operator configures a Turnstile site key, a same-origin challenge frame loads the Cloudflare widget under a separate frame-specific CSP. Application pages keep their self-only scripts policy.
 
 The packaged operator creates a raw 32-byte Fiber P2P key and a Fiber-compatible encrypted hub CKB key. Only the issuer key and scoped operator token are copied to the coordinator’s private tmpfs before dropping to UID 1000. The hub health token grants node-info read access. `init --rusd` includes the pinned upstream RUSD whitelist alongside SUSD. `--domain` and `--public-ip` set public announcements, with the explicit IPv4 address taking precedence. `verify` compares live public metadata to the locally derived issuer script.
+
+## 7. Reproducible local verification
+
+`make ci` typechecks the coordinator and portal, runs offline suites, and builds the production bundle. `make e2e` provisions a disposable CKB chain and two real Fiber nodes. It checks the hub’s on-chain UDT balance and the recipient’s channel balance increase, verifies rejected invoices remain open, observes settlement in both directions, and purges its Docker resources.
+
+After building, `node scripts/check-browser.mjs` drives Chrome against isolated simulated stores at 375, 768, and 1280 CSS pixels in Light and Dark themes. It holds the first configuration response until the faucet heading appears, reloads the persisted theme, checks copy operations, and exercises cooldowns, channel requests, payments, and independent invoice polling. `SUSD_SCREENSHOTS` selects an output directory for the 1280px Light captures.
