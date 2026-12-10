@@ -26,7 +26,7 @@ function App() {
         <div className="nav-inner">
           <a className="wordmark" href="/">
             <SusdSeal />
-            SUSD <span>Pudge Testnet</span>
+            SUSD
           </a>
           <nav aria-label="Primary navigation">
             {[
@@ -48,7 +48,7 @@ function App() {
               <i />
               {config
                 ? config.mode === "live"
-                  ? "Live"
+                  ? "Pudge Testnet Live"
                   : "Simulated mode"
                 : "Connecting"}
             </span>

@@ -282,7 +282,7 @@ async function scenario(bin, width, theme) {
         "select " + value + " theme",
       );
     };
-    const layout = async () => {
+    const layout = async (expectedMode = "Simulated mode") => {
       await evaluate("document.fonts.ready.then(()=>true)");
       const m = await evaluate(
         `(()=>{const pill=document.querySelector('.mode'),toggle=document.querySelector('.theme'),r=toggle.getBoundingClientRect();return {width:innerWidth,scroll:document.documentElement.scrollWidth,height:pill.getBoundingClientRect().height,white:getComputedStyle(pill).whiteSpace,button:[r.width,r.height]};})()`,
@@ -294,11 +294,19 @@ async function scenario(bin, width, theme) {
       assert.equal(m.white, "nowrap");
       await checkAppearance(theme);
       assert.equal(
+        await evaluate("document.querySelector('.wordmark').innerText.trim()"),
+        "SUSD",
+      );
+      assert.equal(
+        await evaluate("document.querySelector('.mode').innerText"),
+        expectedMode,
+      );
+      assert.equal(
         await evaluate(
           "document.body.innerText.match(/Pudge Testnet/gi)?.length ?? 0",
         ),
-        1,
-        "Display the network name once",
+        expectedMode === "Pudge Testnet Live" ? 1 : 0,
+        "Display the network name only in the live badge",
       );
     };
     const screenshot = async (name) => {
@@ -341,6 +349,7 @@ async function scenario(bin, width, theme) {
       ),
     );
     const funded = await fetch(origin + "/api/config").then((r) => r.json());
+    funded.mode = "live";
     funded.treasury.ckbShannons = "19984999997860";
     funded.hub.susdBalanceUnits = "100000000000000000";
     await call("Fetch.fulfillRequest", {
@@ -350,13 +359,16 @@ async function scenario(bin, width, theme) {
       body: Buffer.from(JSON.stringify(funded)).toString("base64"),
     });
     await call("Fetch.disable");
-    await ready();
+    await wait(
+      "document.querySelector('.mode')?.textContent==='Pudge Testnet Live'",
+      "live mode pill",
+    );
     assert.ok(
       await evaluate(
         "document.querySelector('.telemetry').innerText.includes('1,000,000,000.00')",
       ),
     );
-    await layout();
+    await layout("Pudge Testnet Live");
     assert.ok(
       await evaluate(
         "[...document.querySelectorAll('.telemetry strong')].every(el => el.scrollWidth <= el.clientWidth)",
