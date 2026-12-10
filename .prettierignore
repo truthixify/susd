@@ -6,3 +6,4 @@ deploy/testnet/secrets
 research
 AGENTS.md
 package-lock.json
+.sandbox

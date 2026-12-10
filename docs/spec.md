@@ -205,3 +205,7 @@ Follows the **Mint Press & Treasury Utility** visual design system (documented i
   - `make testnet-status`: Queries Pudge CKB RPC + live hub Fiber RPC and prints issuer CKB address & balance (with `https://faucet.nervos.org/` link), hub CKB address & CKB/SUSD balances, hub public `multiaddr`, connected peers, and active SUSD channels.
   - `make testnet-fund-hub`: Uses `LiveCkbMinter.mintToHub` to mint initial SUSD liquidity (default `1,000,000.00 SUSD`, configurable via `--amount`) straight from the funded issuer wallet to the hub's CKB address so the hub immediately holds SUSD on-chain for channel opens.
   - `make testnet-verify`: Verifies live `/api/health`, `/api/token.json`, `/config/fiber-udt.yml`, live hub RPC reachability, and prints readiness summary.
+
+### Coordinator process
+
+After `make build`, run `node bin/susd.mjs --sim` or `--live`. Options are `--host`, `--port`, `--data-dir`, `--ckb-rpc`, `--fiber-rpc`, `--issuer-key-file`, `--fiber-token-file`, `--hub-multiaddr`, `--origin`, and `--trust-proxy`. Live startup checks the configured CKB endpoint’s genesis. Public API quantities are decimal strings in base units. Timestamps are Unix milliseconds. The development store defaults to `.sandbox/simulated`.

@@ -24,3 +24,5 @@ Open `http://127.0.0.1:4190`. Simulated mode runs without CKB or Fiber credentia
 ## Specification
 
 Read [docs/spec.md](docs/spec.md) for the full asset definition, xUDT script constants, rate-limit policy, HTTP API, Fiber Hub RPC behavior, and VPS deployment kit.
+
+The coordinator CLI supports `node bin/susd.mjs --help` after `make build`. Use `--data-dir` to select the durable state directory. Simulated and live mode have separate defaults.
