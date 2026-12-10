@@ -24,7 +24,7 @@ Open **http://127.0.0.1:4190**. Simulated mode accepts `ckt1…` addresses, reco
 1. **Get SUSD.** Open the faucet at your operator’s portal. Submit your `ckt1…` wallet address for the default **500.00 SUSD** drip. The issuer funds the recipient cell’s CKB capacity. The receipt includes the transaction hash and explorer link.
 2. **Whitelist the asset.** Open **Builder Setup** at `/docs`. Copy the `ckb.udt_whitelist` entry into your Fiber `v0.11.0-rc2` configuration and restart the node. Download the same YAML at `/config/fiber-udt.yml`. The guide also provides the token JSON, `fnn-cli` commands, and a TypeScript example for CCC and `fiber-lsp-sdk`.
 3. **Get inbound liquidity.** In **Liquidity Hub** at `/hub`, submit your publicly reachable TCP multiaddr, including your peer ID. The hub opens a public SUSD channel to your node. Watch for `ChannelReady`. To open from your side, use the connection and funding commands in Builder Setup.
-4. **Test both directions.** In **Test Receive**, paste a SUSD invoice for up to **5.00 SUSD**. The hub pays it and returns the amount, fee, and hash. In **Test Send**, generate a **1.00 SUSD** hub invoice and pay it from your node with outbound SUSD liquidity. The status updates as it settles. In simulated mode, use **Simulate Payment**.
+4. **Test both directions.** In **Test Receive**, paste an invoice created by your own node for up to **5.00 SUSD**. The hub pays it and returns the amount, fee, and hash. In **Test Send**, generate a **1.00 SUSD** hub invoice, choose **Copy payment command**, and run it on your own Fiber node. Your node needs outbound SUSD liquidity and a route to the hub. The page shows **Paid** when the invoice settles. In simulated mode, use **Simulate Payment**.
 
 ## Run your own installation
 

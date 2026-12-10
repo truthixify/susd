@@ -100,6 +100,10 @@ try {
   for (const hash of [over.paymentHash, ckb.invoice.data.payment_hash])
     assert.equal((await builder.invoiceStatus(hash)).status, "Open");
   const inbound = await hub.createTestInvoice(U);
+  await assert.rejects(
+    hub.payTestInvoice(inbound.invoiceAddress, 5n * U),
+    /Invoice is addressed to this hub/,
+  );
   assert.equal((await hub.invoiceStatus(inbound.paymentHash)).status, "Open");
   assert.equal(
     (await builder.payTestInvoice(inbound.invoiceAddress, 5n * U)).status,

@@ -82,7 +82,11 @@ interface Invoice {
   data: {
     timestamp: string;
     payment_hash: string;
-    attrs: { udt_script?: string; expiry_time?: string }[];
+    attrs: {
+      udt_script?: string;
+      expiry_time?: string;
+      payee_public_key?: string;
+    }[];
   };
 }
 interface Payment {
@@ -282,6 +286,13 @@ export class LiveFiberHub implements FiberHub {
       throw new Error("Invoice must use the exact SUSD asset");
     const amountUnits = fromHex(decoded.amount);
     bounded(amountUnits, max);
+    const payee = decoded.data.attrs.find(
+      (attr) => attr.payee_public_key,
+    )?.payee_public_key;
+    if (payee && payee === (await this.rpc.call<NodeInfo>("node_info")).pubkey)
+      throw new Error(
+        "Invoice is addressed to this hub. Pay it from your own Fiber node with outbound SUSD.",
+      );
     let p = await this.rpc.call<Payment>("send_payment", {
       invoice,
       max_fee_amount: hex(U / 10n),

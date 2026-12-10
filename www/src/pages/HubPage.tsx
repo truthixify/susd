@@ -169,7 +169,8 @@ export function HubPage({ config: c, revision, refresh }: PageProps) {
             </span>
             <h3>Test Receive</h3>
             <p className="muted">
-              Paste an invoice for up to {max} SUSD. The hub pays your node.
+              Create an invoice on your own Fiber node for up to {max} SUSD,
+              then paste it here so the hub can pay you.
             </p>
             <form
               onSubmit={(e) => {
@@ -223,8 +224,16 @@ export function HubPage({ config: c, revision, refresh }: PageProps) {
             </span>
             <h3>Test Send</h3>
             <p className="muted">
-              Generate a hub invoice, pay from your node, and watch it settle.
+              Generate an invoice for 1.00 SUSD and pay it from your own Fiber
+              node. You need outbound SUSD liquidity and a route to the hub.
             </p>
+            {c?.mode === "live" && c.hub.activeChannels === 0 && (
+              <p className="muted">
+                No public SUSD channel is ready yet. You can{" "}
+                <a href="#peer">request an inbound channel</a>, then use Test
+                Receive to put SUSD on your side of it.
+              </p>
+            )}
             <button
               className="secondary"
               disabled={!c || send.busy}
@@ -244,6 +253,12 @@ export function HubPage({ config: c, revision, refresh }: PageProps) {
             {inv && (
               <div className="invoice-result">
                 <Code label="Invoice" value={inv.invoiceAddress} />
+                {c?.mode === "live" && status === "Open" && (
+                  <CopyButton
+                    label="Copy payment command"
+                    text={`fnn-cli payment send_payment --invoice '${inv.invoiceAddress.replaceAll("'", "'\\''")}'`}
+                  />
+                )}
                 <span className="badge" role="status">
                   {status}
                 </span>

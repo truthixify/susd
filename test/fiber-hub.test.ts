@@ -37,6 +37,7 @@ function transport(
 it("verifies testnet currency, exact molecule script and amount before a capped send", async () => {
   const binary = ccc.hexFrom(cccScript(type).toBytes());
   let script: string | undefined = binary,
+    payee = pubkey,
     amount = "0x01",
     currency = "Fibt";
   let sends = 0;
@@ -48,10 +49,14 @@ it("verifies testnet currency, exact molecule script and amount before a capped 
           amount,
           data: {
             payment_hash: "h",
-            attrs: script ? [{ udt_script: script }] : [],
+            attrs: [
+              { payee_public_key: payee },
+              ...(script ? [{ udt_script: script }] : []),
+            ],
           },
         },
       };
+    if (method === "node_info") return { pubkey };
     expect(method).toBe("send_payment");
     expect(p.max_fee_amount).toBe("0x989680");
     sends++;
@@ -75,6 +80,11 @@ it("verifies testnet currency, exact molecule script and amount before a capped 
   await expect(hub.payTestInvoice("i", 5n)).rejects.toThrow("currency");
   expect(sends).toBe(0);
   currency = "Fibt";
+  await expect(hub.payTestInvoice("i", 5n)).rejects.toThrow(
+    "Pay it from your own Fiber node",
+  );
+  expect(sends).toBe(0);
+  payee = "02" + "32".repeat(32);
   expect(await hub.payTestInvoice("i", 5n)).toMatchObject({
     amountUnits: 1n,
     status: "Success",
