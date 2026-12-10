@@ -73,7 +73,13 @@ export function Banknote({ denomination }: { denomination: string }) {
           <path d="M23 42h182m-182 110h182" strokeWidth=".6" />
         </g>
         <g fill="currentColor" fontFamily="JetBrains Mono, monospace">
-          <text x="26" y="34" fontSize="9" letterSpacing="2.5">
+          <text
+            x="205"
+            y="34"
+            textAnchor="end"
+            fontSize="9"
+            letterSpacing="2.5"
+          >
             SAPA USD TREASURY
           </text>
           <text x="23" y="112" className="face-value">
