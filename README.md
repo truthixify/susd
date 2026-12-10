@@ -2,6 +2,12 @@
 
 Sapa USD gives Nervos Fiber builders a Pudge Testnet xUDT, an L1 faucet, and a public liquidity hub they can run for their community. SUSD uses eight decimals, matching Pudge RUSD. Its identity comes from the issuer’s lock hash. Each installation publishes its own exact asset script at `/api/token.json`.
 
+## Public Pudge deployment
+
+Claim 500 SUSD, request a 500 SUSD inbound channel, or test a Fiber invoice on the public deployment. SUSD has zero mainnet value. [Faucet](https://susd.truthixify.dev/) · [Liquidity Hub](https://susd.truthixify.dev/hub) · [Builder Setup](https://susd.truthixify.dev/docs)
+
+The initial mint delivered **1,000,000,000 SUSD** to the hub. Use the live token metadata to identify the asset and the YAML to configure your Fiber node. [Pudge mint transaction](https://pudge.explorer.nervos.org/transaction/0x298a235591f27148dc8448308ce36b8f43fd96edfea6c0474e4786cbc21ed299) · [Token JSON](https://susd.truthixify.dev/api/token.json) · [Fiber whitelist](https://susd.truthixify.dev/config/fiber-udt.yml)
+
 ## Try the portal locally
 
 With Node 24+ and npm installed, run:
