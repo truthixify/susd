@@ -23,7 +23,7 @@ export function Banknote({ denomination }: { denomination: string }) {
       className="banknote"
       viewBox="0 0 420 200"
       role="img"
-      aria-label={denomination + " SUSD testnet banknote illustration"}
+      aria-label={denomination + " SUSD banknote illustration"}
     >
       <defs>
         <pattern
@@ -81,9 +81,6 @@ export function Banknote({ denomination }: { denomination: string }) {
           </text>
           <text x="27" y="137" fontSize="12" letterSpacing="4">
             SAPA DOLLARS
-          </text>
-          <text x="26" y="176" fontSize="8" letterSpacing="2">
-            PUDGE TESTNET · SUSD
           </text>
           <text
             x="313"

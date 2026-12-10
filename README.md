@@ -1,12 +1,12 @@
 # SUSD (Sapa USD)
 
-Sapa USD gives Nervos Fiber builders a Pudge Testnet xUDT, an L1 faucet, and a public liquidity hub they can run for their community. SUSD uses eight decimals, matching Pudge RUSD. Its identity comes from the issuer’s lock hash. Each installation publishes its own exact asset script at `/api/token.json`.
+Sapa USD gives Nervos Fiber builders a Pudge Testnet xUDT, an L1 faucet, and a public liquidity hub they can run for their community. SUSD uses eight decimals, matching RUSD. Its identity comes from the issuer’s lock hash. Each installation publishes its own exact asset script at `/api/token.json`.
 
-## Public Pudge deployment
+## Public deployment
 
 Claim 500 SUSD, request a 500 SUSD inbound channel, or test a Fiber invoice on the public deployment. SUSD has zero mainnet value. [Faucet](https://susd.truthixify.dev/) · [Liquidity Hub](https://susd.truthixify.dev/hub) · [Builder Setup](https://susd.truthixify.dev/docs)
 
-The initial mint delivered **1,000,000,000 SUSD** to the hub. Use the live token metadata to identify the asset and the YAML to configure your Fiber node. [Pudge mint transaction](https://pudge.explorer.nervos.org/transaction/0x298a235591f27148dc8448308ce36b8f43fd96edfea6c0474e4786cbc21ed299) · [Token JSON](https://susd.truthixify.dev/api/token.json) · [Fiber whitelist](https://susd.truthixify.dev/config/fiber-udt.yml)
+The initial mint delivered **1,000,000,000 SUSD** to the hub. Use the live token metadata to identify the asset and the YAML to configure your Fiber node. [Mint transaction](https://pudge.explorer.nervos.org/transaction/0x298a235591f27148dc8448308ce36b8f43fd96edfea6c0474e4786cbc21ed299) · [Token JSON](https://susd.truthixify.dev/api/token.json) · [Fiber whitelist](https://susd.truthixify.dev/config/fiber-udt.yml)
 
 ## Try the portal locally
 
@@ -17,16 +17,16 @@ make setup
 make dev
 ```
 
-Open **http://127.0.0.1:4190**. Simulated mode accepts real Pudge address formats, keeps a local receipt ledger, and lets you settle an invoice without running a Fiber node. The explorer links use Pudge URL formats. Simulated hashes exist only in the local ledger.
+Open **http://127.0.0.1:4190**. Simulated mode accepts `ckt1…` addresses, records receipts locally, and lets you settle an invoice without running a Fiber node.
 
 ## Two-minute builder setup
 
 1. **Get SUSD.** Open the faucet at your operator’s portal. Submit your `ckt1…` wallet address for the default **500.00 SUSD** drip. The issuer funds the recipient cell’s CKB capacity. The receipt includes the transaction hash and explorer link.
 2. **Whitelist the asset.** Open **Builder Setup** at `/docs`. Copy the `ckb.udt_whitelist` entry into your Fiber `v0.11.0-rc2` configuration and restart the node. Download the same YAML at `/config/fiber-udt.yml`. The guide also provides the token JSON, `fnn-cli` commands, and a TypeScript example for CCC and `fiber-lsp-sdk`.
 3. **Get inbound liquidity.** In **Liquidity Hub** at `/hub`, submit your publicly reachable TCP multiaddr, including your peer ID. The hub opens a public SUSD channel to your node. Watch for `ChannelReady`. To open from your side, use the connection and funding commands in Builder Setup.
-4. **Test both directions.** In **Test Receive**, paste a testnet SUSD invoice for up to **5.00 SUSD**. The hub pays it and returns the amount, fee, and hash. In **Test Send**, generate a **1.00 SUSD** hub invoice and pay it from your node with outbound SUSD liquidity. The status updates as it settles. In simulated mode, use **Simulate Payment**.
+4. **Test both directions.** In **Test Receive**, paste a SUSD invoice for up to **5.00 SUSD**. The hub pays it and returns the amount, fee, and hash. In **Test Send**, generate a **1.00 SUSD** hub invoice and pay it from your node with outbound SUSD liquidity. The status updates as it settles. In simulated mode, use **Simulate Payment**.
 
-## Run a Pudge installation
+## Run your own installation
 
 Use a Linux host with Node 24+, Docker Compose, a DNS name pointing to the host, and inbound TCP ports **80**, **443**, and **8228**. The coordinator and Fiber RPC host ports bind to loopback. Run the following commands from the repository root, substituting the actual domain and public IPv4 address.
 
@@ -37,7 +37,7 @@ make testnet-init ARGS="--domain hub.example.org --public-ip YOUR_PUBLIC_IPV4"
 
 Back up the generated `deploy/testnet/secrets/`, `.env`, and `config.hub.yml` together. Replacing the issuer key changes the asset identity. Set optional access controls, reserve amounts, and quotas in the generated `.env`. Supported settings are listed in [the environment template](deploy/testnet/.env.example).
 
-Fund **both printed addresses** with Pudge CKB. The issuer supplies capacity for faucet cells and the initial mint. The hub needs its own CKB for channel funding. Check the balances, then mint the initial 1,000,000.00 SUSD to the hub. Use `ARGS="--amount 10000"` to choose a different amount. [Nervos testnet faucet](https://faucet.nervos.org/)
+Fund **both printed addresses** with testnet CKB. The issuer supplies capacity for faucet cells and the initial mint. The hub needs its own CKB for channel funding. Check the balances, then mint the initial 1,000,000.00 SUSD to the hub. Use `ARGS="--amount 10000"` to choose a different amount. [Nervos testnet faucet](https://faucet.nervos.org/)
 
 ```sh
 make testnet-status
@@ -49,7 +49,7 @@ make testnet-status
 make testnet-verify ARGS="--origin https://hub.example.org"
 ```
 
-Verification checks the live Pudge health response, exact issuer script, whitelist, and hub identity. The base Compose file also supports a loopback-only portal at `http://127.0.0.1:4190`. The HTTPS overlay adds Caddy, HSTS, and trusted client IP forwarding.
+Verification checks the live health response, exact issuer script, whitelist, and hub identity. The base Compose file also supports a loopback-only portal at `http://127.0.0.1:4190`. The HTTPS overlay adds Caddy, HSTS, and trusted client IP forwarding.
 
 ## Local verification
 

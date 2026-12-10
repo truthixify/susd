@@ -72,13 +72,10 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
             Sapa USD (SUSD)
           </p>
           <h1>
-            No more sapa on
-            <br />
-            <em>Pudge Testnet.</em>
+            No more <em>sapa.</em>
           </h1>
           <p className="intro">
-            An 8-decimal Pudge xUDT matching RUSD, with a public faucet and
-            Fiber liquidity hub for builders.
+            Get SUSD for your wallet or open a Fiber channel to test payments.
           </p>
         </div>
         <div className="note-wrap">
@@ -108,7 +105,7 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
           </div>
           <h2>Drip {drip} SUSD</h2>
           <p className="muted">
-            Mint a funded SUSD cell directly to your Pudge wallet.
+            Mint a funded SUSD cell directly to your wallet.
           </p>
           <form
             onSubmit={(e) => {
@@ -142,8 +139,8 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
             />
             <small id="address-hint" className={invalid ? "invalid" : "hint"}>
               {invalid
-                ? "Use a Pudge Testnet address beginning with ckt1."
-                : "Pudge Testnet addresses begin with ckt1."}
+                ? "Use a testnet address beginning with ckt1."
+                : "Your address should begin with ckt1."}
             </small>
             <GuardFields config={c} key={guardKey} />
             <button className="primary" disabled={!c || invalid || action.busy}>
@@ -162,7 +159,7 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
               <code>{receipt.txHash}</code>
               <div className="receipt-actions">
                 <CopyButton text={receipt.txHash} label="Copy tx hash" />
-                <External href={receipt.explorerUrl}>Pudge Explorer</External>
+                <External href={receipt.explorerUrl}>View transaction</External>
               </div>
             </div>
           )}

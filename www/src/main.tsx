@@ -48,7 +48,7 @@ function App() {
               <i />
               {config
                 ? config.mode === "live"
-                  ? "Pudge Testnet Live"
+                  ? "Live"
                   : "Simulated mode"
                 : "Connecting"}
             </span>
@@ -79,13 +79,13 @@ function App() {
             <SusdSeal />
             <div>
               <strong>Sapa USD</strong>
-              <small>Pudge Testnet · Community treasury</small>
+              <small>Community treasury</small>
             </div>
           </div>
           <div className="foot-links">
             <a href="/api/token.json">Token JSON</a>
             <a href="/config/fiber-udt.yml">Fiber YAML</a>
-            <a href="https://pudge.explorer.nervos.org">Pudge Explorer ↗</a>
+            <a href="https://pudge.explorer.nervos.org">Block explorer ↗</a>
             <a href="https://faucet.nervos.org/">CKB faucet ↗</a>
           </div>
         </div>

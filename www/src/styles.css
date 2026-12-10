@@ -741,9 +741,6 @@ footer {
   .foot-inner {
     width: calc(100% - 48px);
   }
-  .wordmark span {
-    display: none;
-  }
   .nav-inner {
     min-height: 66px;
   }

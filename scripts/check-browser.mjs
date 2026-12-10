@@ -272,6 +272,13 @@ async function scenario(bin, width, theme) {
       assert.ok(m.height < 32);
       assert.equal(m.white, "nowrap");
       assert.equal(m.theme, theme);
+      assert.equal(
+        await evaluate(
+          "document.body.innerText.match(/Pudge Testnet/gi)?.length ?? 0",
+        ),
+        1,
+        "Display the network name once",
+      );
     };
     const screenshot = async (name) => {
       if (!screens || width !== 1280 || theme !== "light") return;
