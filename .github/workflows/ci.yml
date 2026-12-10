@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: make setup
+      - run: make ci
+      - run: |
+          for script in bin/*.mjs scripts/*.mjs; do
+            [ -f "$script" ] && node --check "$script"
+          done
+      - run: |
+          if [ -f deploy/testnet/docker-compose.yml ]; then
+            docker compose -f deploy/testnet/docker-compose.yml config --quiet
+          fi

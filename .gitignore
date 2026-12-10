@@ -1,0 +1,17 @@
+node_modules
+dist
+www/dist
+artifacts
+.sandbox
+.env
+.env.*
+.DS_Store
+*.pem
+*.key
+susd
+susd.pub
+
+deploy/testnet/.env
+deploy/testnet/secrets/
+!deploy/testnet/.env.example
+deploy/testnet/.init-*/
