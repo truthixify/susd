@@ -59,7 +59,7 @@ make e2e
 node scripts/check-browser.mjs
 ```
 
-The Docker proof mints disposable devnet UDT, opens a channel between two real Fiber nodes, and checks settlement in both directions. Chrome checks three widths in both themes against isolated simulated coordinators. Set `CHROME_BIN` to select a browser and `SUSD_SCREENSHOTS` to save 1280px Light captures.
+The Docker proof confirms a 500-unit L1 deposit to a local builder and opens a 500-unit public channel between two real Fiber nodes. It sends one unit in each direction and checks the builder’s balance after each payment. The proof uses disposable devnet UDT and removes its Docker resources afterward. Chrome checks three widths in both themes against isolated simulated coordinators. Set `CHROME_BIN` to select a browser and `SUSD_SCREENSHOTS` to save 1280px Light captures.
 
 The coordinator CLI lists its flags with `node bin/susd.mjs --help` after `make build`.
 

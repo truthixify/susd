@@ -44,13 +44,17 @@ try {
   assert.equal(st.susdBalanceUnits, 10000n * U);
   assert.ok(st.ckbShannons > 0n);
   assert.ok(st.nodeId);
-  const builderId = peerIdFromPubkey((await builder.status()).nodeId);
+  const deposit = await forge.issueUdt(name, "builder", 500);
+  assert.equal((await client.getTransaction(deposit))?.status, "committed");
+  const builderStatus = await builder.status();
+  assert.equal(builderStatus.susdBalanceUnits, 500n * U);
+  const builderId = peerIdFromPubkey(builderStatus.nodeId);
   const opened = await hub.openInboundChannel(
     `/ip4/${builderNode.ip}/tcp/8228/p2p/${builderId}`,
     500n * U,
   );
   assert.equal(opened.peerId, builderId);
-  await waitFor(
+  const channels = await waitFor(
     async () => {
       await forge.mineBlocks(name, 1);
       return hub.listPublicChannels();
@@ -59,6 +63,9 @@ try {
     "channel confirmations",
     90_000,
   );
+  const channel = channels.find((c) => c.peerId === builderId);
+  assert.equal(channel?.isPublic, true);
+  assert.equal(channel.localBalanceUnits, 500n * U);
   for (const node of layout.nodes) {
     await waitFor(
       () => rpc(node).call("graph_channels", {}),
@@ -102,6 +109,25 @@ try {
     () => hub.invoiceStatus(inbound.paymentHash),
     (r) => r.status === "Paid",
     "hub invoice settlement",
+  );
+  await waitFor(
+    () => builder.status(),
+    (s) => s.localBalanceUnits === start + 2n * U,
+    "one-unit builder debit",
+  );
+  const reply = await builder.createTestInvoice(U);
+  const returned = await hub.payTestInvoice(reply.invoiceAddress, 5n * U);
+  assert.equal(returned.status, "Success");
+  assert.equal(returned.paymentHash, reply.paymentHash);
+  await waitFor(
+    () => builder.invoiceStatus(reply.paymentHash),
+    (r) => r.status === "Paid",
+    "builder invoice settlement",
+  );
+  await waitFor(
+    () => builder.status(),
+    (s) => s.localBalanceUnits === start + 3n * U,
+    "one-unit round trip",
   );
   console.log(
     "Bidirectional payments settled, builder balance increased, over-cap and CKB invoices stayed open",
