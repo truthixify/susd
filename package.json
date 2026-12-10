@@ -14,7 +14,7 @@
     "dev": "node --import tsx bin/susd.mjs --sim",
     "dev:web": "npm run dev -w www",
     "test": "vitest run",
-    "test:e2e": "node --import tsx scripts/e2e.mjs",
+    "test:e2e": "node --import tsx scripts/live-e2e.mjs",
     "lint": "tsc --noEmit && tsc --noEmit -p www",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check ."
@@ -23,6 +23,7 @@
     "@ckb-ccc/core": "^1.24.0"
   },
   "devDependencies": {
+    "@truthixify/fiber-forge": "^0.4.1",
     "@types/node": "^24.19.5",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",

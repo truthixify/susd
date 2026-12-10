@@ -130,12 +130,14 @@ All limits are configurable via environment variables with conservative safe def
 - **Strict Multiaddr & SSRF Validation (`src/fiber/multiaddr.ts`):**
   - Accepts `/ip4/<ipv4>/tcp/<port>/p2p/<peerId>` and `/dns4/<host>/tcp/<port>/p2p/<peerId>` (rejecting invalid peer IDs, ports outside `1..65535`, malformed paths).
   - In `--live` mode (unless explicitly overridden in local Docker tests via `SUSD_ALLOW_PRIVATE_PEERS=1`), resolves hostnames and **blocks all non-public IPs** (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `100.64.0.0/10`, `0.0.0.0/8`, IPv6 loopback/ULA/link-local) so attackers cannot use `connect_peer` to probe internal VPS/cloud metadata services!
+- Fiber identifies a connected peer by its compressed public key in `list_channels` and `open_channel`. The hub matches its SHA-256 multihash to the requested peer ID and dials the validated IPv4 address.
 - **Bounded Test-Receive Invoice Verification:**
   - Before calling `send_payment` in `payTestInvoice`:
     1. Call Fiber RPC `parse_invoice` on the user's invoice string.
     2. Verify `currency` matches `Fibt` (testnet), `udt_type_script` matches the exact SUSD `typeScript` (rejects CKB or other UDT invoices!), `amount` is present, `amount > 0n`, and `amount <= maxAmountUnits` (`<= 5.00 SUSD`).
     3. Only then call `send_payment` with `max_fee_amount` capped tightly (e.g. `<= 0.10 SUSD`).
 - `LiveFiberHub`: Talks to `nervos/fiber:0.11.0-rc2` JSON-RPC using Biscuit `Authorization: Bearer <token>` (read from `SUSD_FIBER_TOKEN_FILE`) with `AbortSignal.timeout(15000)` and zero secret leakage in errors or logs.
+- The local Docker proof uses the dev chain’s `Fibd` currency and freshly issued dev UDT. Deployed Pudge nodes require `Fibt`.
 - `FakeFiberHub`: In-memory simulated hub for `--sim` mode and unit tests supporting deterministic channel open, test invoice creation, one-click simulated settlement of test invoices, and bounded `payTestInvoice` checks.
 
 ---
