@@ -180,6 +180,8 @@ export function createApp(service: SusdService, o: Options = {}) {
           }
           case "/api/token.json":
             return json(await service.tokenMetadata());
+          case "/api/token/activity":
+            return json(await service.tokenActivity());
           case "/api/config":
             return json(await service.publicConfig());
           case "/config/fiber-udt.yml":

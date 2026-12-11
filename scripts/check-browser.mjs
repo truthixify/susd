@@ -155,15 +155,16 @@ async function scenario(bin, width, theme) {
     ).json();
     const errors = [],
       failures = [];
-    let paused,
-      expectedCooldown = false,
+    const paused = new Map();
+    let expectedCooldown = false,
       cooldownResponses = 0;
     const negative = (url) =>
       expectedCooldown && url === origin + "/api/faucet/drip";
     cdp = await connect(
       pages.find((p) => p.type === "page").webSocketDebuggerUrl,
       (method, p) => {
-        if (method === "Fetch.requestPaused") paused = p.requestId;
+        if (method === "Fetch.requestPaused")
+          paused.set(new URL(p.request.url).pathname, p.requestId);
         if (method === "Runtime.exceptionThrown")
           errors.push(
             p.exceptionDetails.exception?.description ??
@@ -334,11 +335,15 @@ async function scenario(bin, width, theme) {
     await call("Fetch.enable", {
       patterns: [
         { urlPattern: origin + "/api/config", requestStage: "Request" },
+        { urlPattern: origin + "/api/token/activity", requestStage: "Request" },
       ],
     });
     await systemAppearance(theme);
     await navigate("/");
-    await until(() => paused, "held dashboard response");
+    await until(
+      () => paused.size === 2,
+      "held dashboard and activity responses",
+    );
     await checkAppearance(theme);
     assert.equal(
       await evaluate("document.querySelector('.theme select').value"),
@@ -360,10 +365,22 @@ async function scenario(bin, width, theme) {
     funded.treasury.ckbShannons = "19984999997860";
     funded.hub.susdBalanceUnits = "100000000000000000";
     await call("Fetch.fulfillRequest", {
-      requestId: paused,
+      requestId: paused.get("/api/config"),
       responseCode: 200,
       responseHeaders: [{ name: "Content-Type", value: "application/json" }],
       body: Buffer.from(JSON.stringify(funded)).toString("base64"),
+    });
+    const txHash = "0x" + "ab".repeat(32);
+    await call("Fetch.fulfillRequest", {
+      requestId: paused.get("/api/token/activity"),
+      responseCode: 200,
+      responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+      body: Buffer.from(
+        JSON.stringify({
+          total: 35,
+          recent: [{ txHash, blockNumber: "23355011" }],
+        }),
+      ).toString("base64"),
     });
     await call("Fetch.disable");
     await wait(
@@ -376,6 +393,20 @@ async function scenario(bin, width, theme) {
       ),
     );
     await layout("Pudge Testnet Live");
+    await wait(
+      "document.querySelector('#on-chain strong').textContent === '35'",
+      "indexed transaction total",
+    );
+    await click("document.querySelector('#on-chain summary')");
+    assert.equal(
+      await evaluate("document.querySelector('#on-chain[open] td a').href"),
+      "https://testnet.explorer.nervos.org/transaction/" + txHash,
+    );
+    assert.ok(
+      await evaluate(
+        "document.querySelector('#on-chain').innerText.includes('23,355,011')",
+      ),
+    );
     assert.ok(
       await evaluate(
         "[...document.querySelectorAll('.telemetry strong')].every(el => el.scrollWidth <= el.clientWidth)",
@@ -401,6 +432,10 @@ async function scenario(bin, width, theme) {
     assert.equal(await evaluate("localStorage.getItem('susd-theme')"), null);
     await systemAppearance(theme);
     await layout();
+    await wait(
+      "document.querySelector('#on-chain strong').textContent === 'Simulated mode'",
+      "simulation excludes on-chain counts",
+    );
     const address = (
       await ccc.Address.fromKnownScript(
         testnetClient(),

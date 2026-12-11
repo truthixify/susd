@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { type CkbMinter, testnetClient } from "./ckb/minter.js";
+import {
+  type CkbMinter,
+  type TokenActivity,
+  testnetClient,
+} from "./ckb/minter.js";
 import { FakeFiberHub, type FiberHub } from "./fiber/hub.js";
 import { parseMultiaddr, assertPublicPeerTarget } from "./fiber/multiaddr.js";
 import { Store, type Drip } from "./store.js";
@@ -66,6 +70,7 @@ function recentDrip(d: Drip) {
   };
 }
 export class SusdService {
+  private activityCache?: { result: Promise<TokenActivity>; expiresAt: number };
   constructor(
     readonly store: Store,
     readonly minter: CkbMinter,
@@ -105,6 +110,25 @@ export class SusdService {
   }
   async tokenMetadata() {
     return this.metadata(await this.hubStatus());
+  }
+  tokenActivity() {
+    if (this.activityCache && Date.now() < this.activityCache.expiresAt)
+      return this.activityCache.result;
+    const entry = {
+      expiresAt: Infinity,
+      result: this.minter.tokenActivity().then(
+        (activity) => {
+          entry.expiresAt = Date.now() + 60_000;
+          return activity;
+        },
+        () => {
+          entry.expiresAt = Date.now() + 5_000;
+          throw new HttpError(503, "CKB transaction index unavailable");
+        },
+      ),
+    };
+    this.activityCache = entry;
+    return entry.result;
   }
   async publicConfig() {
     const [hub, treasury] = await Promise.all([

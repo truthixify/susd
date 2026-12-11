@@ -8,6 +8,8 @@ Claim 500 SUSD, request a 500 SUSD inbound channel, or test a Fiber invoice on t
 
 The initial mint delivered **1,000,000,000 SUSD** to the hub. Use the live token metadata to identify the asset and the YAML to configure your Fiber node. [Mint transaction](https://pudge.explorer.nervos.org/transaction/0x298a235591f27148dc8448308ce36b8f43fd96edfea6c0474e4786cbc21ed299) · [Token JSON](https://susd.truthixify.dev/api/token.json) · [Fiber whitelist](https://susd.truthixify.dev/config/fiber-udt.yml)
 
+**On-chain SUSD transactions** counts every indexed CKB transaction that creates or spends a cell with this issuer’s exact SUSD type script. Expand the count on the faucet to see the ten latest transactions. The public API refreshes on demand with a one-minute cache and returns `total` and `recent` (hash and block number). Simulated mode returns a null total. [On-chain activity](https://susd.truthixify.dev/#on-chain) · [Activity JSON](https://susd.truthixify.dev/api/token/activity)
+
 ## Try the portal locally
 
 With Node 24+ and npm installed, run:

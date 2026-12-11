@@ -17,11 +17,16 @@ export interface MintReceipt {
   lockHash: string;
   ckbCapacityShannons: bigint;
 }
+export interface TokenActivity {
+  total: number | null;
+  recent: { txHash: string; blockNumber: bigint }[];
+}
 export interface CkbMinter {
   mode: Mode;
   issuerAddress(): Promise<string>;
   susdTypeScript(): Promise<UdtScript>;
   treasuryBalance(): Promise<{ ckbShannons: bigint; issuerAddress: string }>;
+  tokenActivity(): Promise<TokenActivity>;
   mintDrip(address: string, amountUnits: bigint): Promise<MintReceipt>;
   mintToHub(address: string, amountUnits: bigint): Promise<MintReceipt>;
 }
@@ -64,6 +69,9 @@ export class FakeCkbMinter implements CkbMinter {
       ckbShannons: this.balance,
       issuerAddress: await this.issuerAddress(),
     };
+  }
+  async tokenActivity(): Promise<TokenActivity> {
+    return { total: null, recent: [] };
   }
   async mintDrip(address: string, amountUnits: bigint) {
     const data = encodeUdtAmountLe(amountUnits);
@@ -132,6 +140,23 @@ export class LiveCkbMinter implements CkbMinter {
       issuerAddress: await this.issuerAddress(),
       ckbShannons: await this.signer.getBalance(),
     };
+  }
+  async tokenActivity(): Promise<TokenActivity> {
+    const type = cccScript(await this.susdTypeScript());
+    const recent: TokenActivity["recent"] = [];
+    let total = 0;
+    let previousHash: string | undefined;
+    // Input and output matches for one transaction are adjacent, even across pages.
+    for await (const {
+      txHash,
+      blockNumber,
+    } of this.signer.client.findTransactionsByType(type, false, "desc", 100)) {
+      if (txHash === previousHash) continue;
+      previousHash = txHash;
+      total++;
+      if (recent.length < 10) recent.push({ txHash, blockNumber });
+    }
+    return { total, recent };
   }
   mintDrip(address: string, units: bigint) {
     return this.queue.exclusive(() => this.issue(address, units));

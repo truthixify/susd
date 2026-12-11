@@ -29,6 +29,11 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
     [receipt, setReceipt] = useState<Result<"drip"> | null>(null),
     [guardKey, resetGuard] = useState(0);
   const action = useAction(),
+    activity = useResource<Result<"tokenActivity">>(
+      "/api/token/activity",
+      revision,
+      60000,
+    ),
     recent = useResource<Result<"recent">>(
       "/api/faucet/recent",
       revision,
@@ -97,6 +102,52 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
           </div>
         ))}
       </section>
+      <details id="on-chain" className="chain-activity">
+        <summary>
+          On-chain SUSD transactions{" "}
+          <strong>
+            {activity.error
+              ? "Unavailable"
+              : !activity.value
+                ? "…"
+                : activity.value.total === null
+                  ? "Simulated mode"
+                  : activity.value.total.toLocaleString("en-US")}
+          </strong>
+        </summary>
+        <p className="muted">
+          {activity.error ||
+            (activity.value?.total === null
+              ? "Live transaction history is available on the public faucet."
+              : "Counts each confirmed CKB transaction that creates or spends an SUSD cell. Fiber payments happen off-chain.")}
+        </p>
+        {!activity.error && !!activity.value?.recent.length && (
+          <div className="table-wrap">
+            <table aria-label="Latest on-chain SUSD transactions">
+              <thead>
+                <tr>
+                  <th>Latest transactions</th>
+                  <th>Block</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activity.value.recent.map(({ txHash, blockNumber }) => (
+                  <tr key={txHash}>
+                    <td>
+                      <External
+                        href={`https://testnet.explorer.nervos.org/transaction/${txHash}`}
+                      >
+                        {shorten(txHash)}
+                      </External>
+                    </td>
+                    <td>{BigInt(blockNumber).toLocaleString("en-US")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
       <div className="press-layout">
         <section className="card press">
           <div className="eyebrow">

@@ -13,6 +13,7 @@ For **Test Send**, send an empty JSON object to `POST /api/fiber/test-invoice`. 
 ## Configuration and status
 
 - [Token metadata, exact type script and hub identity](/api/token.json)
+- [All-time indexed SUSD transaction count and ten latest CKB transactions](/api/token/activity)
 - [Fiber whitelist YAML to merge into the builder's config.yml](/config/fiber-udt.yml)
 - [Current operating mode, funding amounts and limits](/api/config)
 - [Public channels and inbound channel requests](/api/channels)

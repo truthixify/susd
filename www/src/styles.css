@@ -487,6 +487,22 @@ form .primary {
   padding: 25px 0 35px;
   border-top: 1px solid var(--border);
 }
+.chain-activity {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.chain-activity summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.chain-activity strong {
+  margin-inline-start: 0.5em;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.chain-activity p {
+  margin-block: 12px;
+}
 .ledger h2,
 .section > h2 {
   margin: 0 0 19px;

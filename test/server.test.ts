@@ -30,6 +30,7 @@ async function start(
           issuerAddress: () => minter.issuerAddress(),
           treasuryBalance: () => minter.treasuryBalance(),
           susdTypeScript: () => minter.susdTypeScript(),
+          tokenActivity: () => minter.tokenActivity(),
           mintDrip: minter.mintDrip.bind(minter),
           mintToHub: minter.mintToHub.bind(minter),
         }
@@ -58,10 +59,51 @@ async function start(
       body: JSON.stringify(b),
       headers: { "content-type": "application/json", ...headers },
     });
-  return { address, url, get, post, store };
+  return { address, url, get, post, store, minter };
 }
 const multiaddr =
   "/ip4/8.8.8.8/tcp/8228/p2p/" + peerIdFromPubkey("02" + "13".repeat(32));
+it("distinguishes simulation, index failure, and a cached live count", async () => {
+  const path = "/api/token/activity";
+  const sim = await start();
+  expect(await (await sim.get(path)).json()).toEqual({
+    total: null,
+    recent: [],
+  });
+  const live = await start({}, {}, true);
+  const scan = vi
+    .spyOn(live.minter, "tokenActivity")
+    .mockRejectedValueOnce(new Error("upstream index error"))
+    .mockResolvedValue({
+      total: 12,
+      recent: [{ txHash: "0x" + "ab".repeat(32), blockNumber: 42n }],
+    });
+  const clock = vi.spyOn(Date, "now");
+  const now = Date.now();
+  try {
+    clock.mockReturnValue(now);
+    const failed = await live.get(path);
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({
+      error: "CKB transaction index unavailable",
+    });
+    clock.mockReturnValue(now + 6000);
+    const responses = await Promise.all([live.get(path), live.get(path)]);
+    for (const r of responses) {
+      expect(r.status).toBe(200);
+      expect(await r.json()).toEqual({
+        total: 12,
+        recent: [{ txHash: "0x" + "ab".repeat(32), blockNumber: "42" }],
+      });
+    }
+    expect(scan).toHaveBeenCalledTimes(2);
+    clock.mockReturnValue(now + 67000);
+    expect((await live.get(path)).status).toBe(200);
+    expect(scan).toHaveBeenCalledTimes(3);
+  } finally {
+    clock.mockRestore();
+  }
+});
 it("serves metadata, YAML, and configs with privacy headers and gzip", async () => {
   const { get } = await start();
   for (const path of [

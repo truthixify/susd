@@ -7,9 +7,59 @@ import {
 } from "../src/ckb/minter.js";
 import {
   SUSD_UNIT as U,
+  cccScript,
   encodeUdtAmountLe,
   PUDGE_XUDT_OUT_POINT,
 } from "../src/susd.js";
+it("counts distinct transactions across index pages for the exact issuer type", async () => {
+  const client = testnetClient();
+  const minter = new LiveCkbMinter({
+    keyHex: "0x" + "01".repeat(32),
+    clientFactory: () => client,
+  });
+  const rows = Array.from({ length: 113 }, (_, i) => {
+    const height = BigInt(500 - Math.floor(i / 6));
+    return {
+      txHash: ccc.hexFrom(ccc.numLeToBytes(height, 32)),
+      blockNumber: height,
+      txIndex: 0n,
+      cellIndex: BigInt(i % 3),
+      isInput: i % 6 < 3,
+    };
+  });
+  const index = vi
+    .spyOn(client, "findTransactionsPaged")
+    .mockResolvedValueOnce({
+      transactions: rows.slice(0, 100),
+      lastCursor: "0x01",
+    })
+    .mockResolvedValueOnce({
+      transactions: rows.slice(100),
+      lastCursor: "0x02",
+    });
+  const data = await minter.tokenActivity();
+  const type = cccScript(await minter.susdTypeScript());
+  expect(index).toHaveBeenNthCalledWith(
+    2,
+    {
+      script: type,
+      scriptType: "type",
+      scriptSearchMode: "exact",
+      groupByTransaction: false,
+    },
+    "desc",
+    100,
+    "0x01",
+  );
+  expect(data.total).toBe(19);
+  expect(data.recent).toEqual(
+    rows
+      .filter((_, i) => i < 60 && i % 6 === 0)
+      .map(({ txHash, blockNumber }) => ({ txHash, blockNumber })),
+  );
+  index.mockResolvedValueOnce({ transactions: [], lastCursor: "0x" });
+  expect(await minter.tokenActivity()).toEqual({ total: 0, recent: [] });
+});
 it("mints simulated drips and hub funding while preserving the reserve", async () => {
   const m = new FakeCkbMinter(1300n * U);
   const address = await m.issuerAddress();
