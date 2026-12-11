@@ -72,7 +72,9 @@ export function FaucetPage({ config: c, revision, refresh }: PageProps) {
             Sapa USD (SUSD)
           </p>
           <h1>
-            No more <em>sapa.</em>
+            No more sapa on
+            <br />
+            <em>Pudge Testnet.</em>
           </h1>
           <p className="intro">
             Get SUSD for your wallet or open a Fiber channel to test payments.

@@ -305,8 +305,9 @@ async function scenario(bin, width, theme) {
         await evaluate(
           "document.body.innerText.match(/Pudge Testnet/gi)?.length ?? 0",
         ),
-        expectedMode === "Pudge Testnet Live" ? 1 : 0,
-        "Display the network name only in the live badge",
+        Number(expectedMode === "Pudge Testnet Live") +
+          Number((await evaluate("location.pathname")) === "/"),
+        "Show the network name only in the faucet headline and the live badge",
       );
     };
     const screenshot = async (name) => {
@@ -345,8 +346,14 @@ async function scenario(bin, width, theme) {
     );
     assert.ok(
       await evaluate(
-        "document.querySelector('h1').innerText.includes('No more sapa') && document.querySelector('h1').getBoundingClientRect().height>0 && document.querySelector('.mode').textContent==='Connecting'",
+        "document.querySelector('h1').getBoundingClientRect().height>0 && document.querySelector('.mode').textContent==='Connecting'",
       ),
+    );
+    assert.equal(
+      (await evaluate("document.querySelector('h1').innerText"))
+        .split(/\s+/)
+        .join(" "),
+      "No more sapa on Pudge Testnet.",
     );
     const funded = await fetch(origin + "/api/config").then((r) => r.json());
     funded.mode = "live";
